@@ -1,7 +1,6 @@
 @php
     use App\Support\Text;
-    $address = $site->get('address');
-    $fullAddress = collect([$address, $site->get('city'), $site->get('region'), $site->get('postal_code')])->filter()->implode(', ');
+    $fullAddress = $site->fullAddress();
     $hours = Text::pairs($site->get('operating_hours'));
     $steps = Text::pairs($site->get('how_steps'));
     $instagram = $site->get('instagram_url');
@@ -24,17 +23,19 @@
             <div class="grid">
                 <div class="contact-card">
                     <ul class="contact-list">
-                        <li>
-                            <span class="icon-circle"><x-icon name="whatsapp" /></span>
-                            <div>
-                                <strong>WhatsApp</strong>
-                                @if ($wa->isConfigured())
-                                    <a href="{{ $wa->link() }}"{!! $wa->linkAttributes() !!}>+{{ $wa->number() }}</a>
-                                @else
-                                    <span class="text-muted">Nomor WhatsApp akan segera tersedia</span>
-                                @endif
-                            </div>
-                        </li>
+                        @if ($wa->isConfigured())
+                            <x-wa-contact-item :contact="$wa" />
+                            <x-wa-contact-item :contact="$wa->nutrition()" />
+                            <li>
+                                <span class="icon-circle"><x-icon name="phone" /></span>
+                                <div><strong>Telepon{{ $wa->name() ? ' '.$wa->name() : '' }}</strong><a href="{{ $wa->telLink() }}">{{ $wa->displayNumber() }}</a></div>
+                            </li>
+                        @else
+                            <li>
+                                <span class="icon-circle"><x-icon name="whatsapp" /></span>
+                                <div><strong>WhatsApp</strong><span class="text-muted">Nomor WhatsApp akan segera tersedia</span></div>
+                            </li>
+                        @endif
                         @if ($instagram)
                             <li>
                                 <span class="icon-circle"><x-icon name="instagram" /></span>
@@ -52,10 +53,11 @@
                                 <span class="icon-circle"><x-icon name="map-pin" /></span>
                                 <div>
                                     <strong>Alamat</strong>
-                                    <span>{{ $fullAddress }}</span>
-                                    @if ($site->get('maps_url'))
-                                        <br><a href="{{ $site->get('maps_url') }}" target="_blank" rel="noopener" class="link-arrow">Buka di Google Maps <x-icon name="arrow-right" /></a>
-                                    @endif
+                                    <a href="{{ $site->mapsLink() }}" target="_blank" rel="noopener">{{ $fullAddress }}</a>
+                                    <span class="contact-actions">
+                                        <a href="{{ $site->mapsLink() }}" target="_blank" rel="noopener" class="btn btn--outline btn--sm"><x-icon name="map-pin" /> Lihat Lokasi</a>
+                                        <a href="{{ $site->directionsLink() }}" target="_blank" rel="noopener" class="btn btn--outline btn--sm"><x-icon name="arrow-right" /> Petunjuk Arah</a>
+                                    </span>
                                 </div>
                             </li>
                         @endif
@@ -67,7 +69,9 @@
                         @endif
                     </ul>
                     @if ($wa->isConfigured())
-                        <a href="{{ $wa->link() }}" class="btn btn--accent btn--block my-md"{!! $wa->linkAttributes() !!}><x-icon name="whatsapp" /> Chat via WhatsApp</a>
+                        <div class="contact-card__buttons my-md">
+                            <x-wa-buttons primary="btn btn--accent btn--block" secondary="btn btn--outline btn--block" />
+                        </div>
                     @endif
                 </div>
 
@@ -84,9 +88,9 @@
             </div>
 
             <div class="grid">
-                @if ($address)
-                    <iframe class="map-frame" title="Lokasi {{ $site->get('site_name') }}" loading="lazy" referrerpolicy="no-referrer-when-downgrade"
-                            src="https://www.google.com/maps?q={{ rawurlencode($fullAddress) }}&amp;output=embed"></iframe>
+                @if ($fullAddress && $site->mapEmbedUrl())
+                    <iframe class="map-frame" title="Peta lokasi {{ $site->get('site_name') }}" loading="lazy" referrerpolicy="no-referrer-when-downgrade"
+                            src="{{ $site->mapEmbedUrl() }}"></iframe>
                 @endif
 
                 @if ($steps)

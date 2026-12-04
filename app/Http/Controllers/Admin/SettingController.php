@@ -34,7 +34,7 @@ class SettingController extends Controller
         $values = [];
         foreach ($request->groupFields() as $key => $field) {
             $values[$key] = match ($field['type']) {
-                'image' => $images->fromRequest($request, $key, $this->settings->get($key), 'site', match ($key) { 'logo' => 600, 'favicon' => 256, default => 1920 }),
+                'image' => $images->fromRequestOrLibrary($request, $key, $this->settings->get($key), 'site', match ($key) { 'logo' => 600, 'favicon' => 256, default => 1920 }, $key.'_library'),
                 'boolean' => $request->validated($key) ? '1' : '0',
                 default => $request->validated($key),
             };

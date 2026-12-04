@@ -13,6 +13,7 @@
             ['admin.settings.edit', 'admin.settings.*', 'sliders', 'Konten Website'],
             ['admin.promotions.index', 'admin.promotions.*', 'percent', 'Promo'],
             ['admin.faqs.index', 'admin.faqs.*', 'message', 'FAQ'],
+            ['admin.delivery-policies.index', 'admin.delivery-policies.*', 'truck', 'Kebijakan Ongkir'],
             ['admin.testimonials.index', 'admin.testimonials.*', 'star', 'Testimoni'],
             ['admin.galleries.index', 'admin.galleries.*', 'image', 'Galeri'],
             ['admin.certificates.index', 'admin.certificates.*', 'award', 'Sertifikat'],

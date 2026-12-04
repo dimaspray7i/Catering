@@ -3,16 +3,16 @@
     // Comparison rows are built from database fields and shown only when at least one package has data for them.
     $rows = [
         'Pilihan Protein' => fn ($p) => $p->proteinList(),
-        'Sayuran' => fn ($p) => $p->vegetable_info,
+        'Sayuran' => fn ($p) => $p->vegetableLabel(),
         'Karbohidrat' => fn ($p) => $p->carb_info,
         'Buah' => fn ($p) => $p->fruit_info,
+        'Keunggulan' => fn ($p) => $p->advantageList(),
         'Pengiriman' => fn ($p) => $p->delivery_info,
         'Durasi Berlangganan' => fn ($p) => $p->duration,
         'Jumlah Porsi' => fn ($p) => $p->portion,
         'Isi Paket' => fn ($p) => $p->items->pluck('content')->all(),
         'Informasi Nutrisi' => fn ($p) => Text::lines($p->nutrition_info),
         'Pilihan Menu' => fn ($p) => $p->menus->isNotEmpty() ? $p->menus->count().' menu' : null,
-        'Keunggulan' => fn ($p) => $p->advantageList(),
     ];
     $rows = array_filter($rows, fn ($resolver) => $packages->contains(fn ($p) => filled($resolver($p))));
 @endphp

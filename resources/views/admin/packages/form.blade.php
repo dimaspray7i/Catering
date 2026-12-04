@@ -31,13 +31,36 @@
 
                 <section class="card card__body fields">
                     <h2>Komposisi Menu</h2>
-                    <x-admin.field name="protein_options" label="Pilihan Protein" type="textarea" rows="5" :value="$package->protein_options" help="Satu pilihan per baris, mis. Sapi (1x per minggu). Tampil di kartu paket, detail, dan tabel perbandingan." />
+                    @php
+                        $proteinRows = old('proteins', $package->proteinItems());
+                        $proteinRows = array_values(array_filter((array) $proteinRows, fn ($row) => is_array($row)));
+                        $proteinRows[] = ['name' => '', 'note' => ''];
+                    @endphp
+                    <div class="field @if ($errors->has('proteins') || $errors->has('proteins.*')) has-error @endif">
+                        <span class="label">Daftar Protein</span>
+                        <div class="repeater" data-repeater>
+                            <div class="repeater__head" aria-hidden="true"><span>Nama protein</span><span>Frekuensi khusus (opsional)</span><span></span></div>
+                            <div class="repeater__list" data-repeater-list>
+                                @foreach ($proteinRows as $i => $row)
+                                    <div class="repeater__row" data-repeater-row>
+                                        <input type="text" name="proteins[{{ $i }}][name]" value="{{ $row['name'] ?? '' }}" maxlength="80" placeholder="Contoh: Ayam" aria-label="Nama protein">
+                                        <input type="text" name="proteins[{{ $i }}][note]" value="{{ $row['note'] ?? '' }}" maxlength="80" placeholder="Contoh: 1 kali per minggu" aria-label="Frekuensi khusus">
+                                        <button type="button" class="btn btn--light btn--icon" data-repeater-remove aria-label="Hapus baris protein"><x-icon name="trash" /></button>
+                                    </div>
+                                @endforeach
+                            </div>
+                            <button type="button" class="btn btn--light btn--sm" data-repeater-add><x-icon name="plus" /> Tambah protein</button>
+                        </div>
+                        @if ($errors->has('proteins') || $errors->has('proteins.*'))<div class="error">{{ $errors->first('proteins') ?: $errors->first('proteins.*') }}</div>@endif
+                        <div class="help">Baris kosong diabaikan. Frekuensi khusus, mis. "1 kali per minggu", tampil di samping nama protein. Jumlah varian tidak ditampilkan di website.</div>
+                    </div>
                     <div class="fields fields--2">
                         <x-admin.field name="vegetable_info" label="Jenis Sayuran" :value="$package->vegetable_info" maxlength="200" placeholder="Contoh: Sayuran organik" />
-                        <x-admin.field name="carb_info" label="Karbohidrat" :value="$package->carb_info" maxlength="200" placeholder="Contoh: Pilihan karbohidrat beragam" />
+                        <x-admin.field name="vegetable_note" label="Keterangan Kualitas Sayuran" :value="$package->vegetable_note" maxlength="200" placeholder="Contoh: Kualitas tetap dijaga" />
                     </div>
+                    <x-admin.field name="carb_info" label="Informasi Karbohidrat" :value="$package->carb_info" maxlength="200" placeholder="Contoh: Karbohidrat beragam" />
                     <x-admin.field name="fruit_info" label="Buah" :value="$package->fruit_info" maxlength="200" placeholder="Contoh: Buah" help="Kosongkan bila paket tidak termasuk buah." />
-                    <x-admin.field name="delivery_info" label="Informasi Pengiriman Paket Ini" type="textarea" rows="3" :value="$package->delivery_info" help="Ringkasan ongkir khusus paket ini. Ketentuan lengkap diatur di Konten Website, tab Pengiriman & Ongkir." />
+                    <x-admin.field name="delivery_info" label="Informasi Pengiriman Paket Ini" type="textarea" rows="3" :value="$package->delivery_info" help="Ringkasan singkat (opsional). Ketentuan lengkap dikelola di menu Kebijakan Ongkir." />
                 </section>
 
                 <section class="card card__body fields">
@@ -54,7 +77,7 @@
                 <section class="card card__body fields">
                     <h2>Isi, Fasilitas & Keunggulan</h2>
                     <x-admin.field name="items_text" label="Isi Paket / Fasilitas" type="textarea" rows="6" :value="old('items_text', $package->items->pluck('content')->implode(PHP_EOL))" help="Satu item per baris. Ditampilkan sebagai daftar ceklis dan di tabel perbandingan." />
-                    <x-admin.field name="advantages" label="Keunggulan" type="textarea" rows="4" :value="$package->advantages" help="Satu keunggulan per baris." />
+                    <x-admin.field name="advantages" label="Keunggulan Paket" type="textarea" rows="4" :value="$package->advantages" help="Satu keunggulan per baris. Tampil sebagai daftar ceklis di kartu paket, detail, dan perbandingan." />
                     <x-admin.field name="additional_info" label="Informasi Tambahan" type="textarea" rows="4" :value="$package->additional_info" help="Mis. ketentuan pemesanan, jadwal pengiriman, catatan alergi." />
                 </section>
 
@@ -83,6 +106,10 @@
                     <x-admin.toggle name="is_published" label="Tampilkan di website" :checked="$package->is_published" />
                     <x-admin.toggle name="is_highlighted" label="Tandai sebagai paket unggulan" help="Diberi label 'Paling Diminati'. Aktifkan hanya jika sudah dikonfirmasi." :checked="$package->is_highlighted" />
                     <x-admin.field name="sort_order" label="Urutan Tampil" type="number" min="0" :value="$package->sort_order ?? 0" help="Angka kecil tampil lebih dulu." />
+                </section>
+                <section class="card card__body fields">
+                    <h2>Catatan Internal</h2>
+                    <x-admin.field name="admin_note" label="Catatan untuk admin" type="textarea" rows="4" :value="$package->admin_note" help="Tidak tampil di website. Mis. data yang masih menunggu konfirmasi pemilik." />
                 </section>
                 <section class="card card__body">
                     <x-admin.image :url="$package->imageUrl()" label="Foto Paket" />

@@ -52,6 +52,7 @@ return [
                 'why_items' => ['Daftar Keunggulan', 'pairs', "Kualitas Makanan | Setiap menu disiapkan dengan standar rasa dan kebersihan yang kami jaga dengan serius.\nVariasi Menu | Pilihan menu yang beragam agar program makan sehat Anda tidak membosankan.\nBahan Pilihan | Kami memilih bahan makanan yang baik untuk diolah menjadi hidangan bergizi.\nPengolahan Sehat | Teknik memasak yang menjaga nilai gizi dengan penggunaan minyak, gula, dan garam yang terukur.\nLayanan Mudah | Konsultasi dan pemesanan cukup lewat WhatsApp, cepat dan praktis."],
                 'programs_title' => ['Judul Bagian Program', 'text', 'Program catering sesuai tujuan Anda', 'Program diambil dari Kategori Menu yang aktif.'],
                 'programs_text' => ['Deskripsi Bagian Program', 'textarea', 'Pilih program yang paling sesuai dengan kebutuhan Anda, lalu konsultasikan detailnya bersama kami.'],
+                'menus_intro' => ['Deskripsi Halaman Menu Makanan', 'textarea', 'Katalog menu makanan YummyTummyBelly Healthy. Pilih kategori untuk melihat menu, lalu klik menu untuk melihat detailnya.', 'Tampil di bagian atas halaman /menu.'],
                 'steps_title' => ['Judul Cara Pemesanan', 'text', 'Cara pesan catering kami'],
                 'how_steps' => ['Langkah Pemesanan (How It Works)', 'pairs', "Pilih program | Tentukan program yang sesuai dengan tujuan Anda.
 Konsultasikan kebutuhan | Ceritakan kebutuhan dan preferensi makan Anda melalui WhatsApp.
@@ -97,15 +98,26 @@ Healthy Meal Delivery", 'Satu layanan per baris.'],
         'contact' => [
             'title' => 'Kontak & Pemesanan',
             'fields' => [
-                'whatsapp_number' => ['Nomor WhatsApp', 'tel', null, 'Contoh: 081234567890 atau 6281234567890.'],
-                'whatsapp_greeting' => ['Pesan Pembuka WhatsApp Umum', 'textarea', 'Halo YummyTummyBelly Healthy, saya ingin bertanya mengenai paket catering sehat.'],
+                // Main contact: consultation & orders. All order links (packages, menus, shipping) go to this number.
+                'whatsapp_name' => ['Kontak Utama: Nama', 'text', null, 'Kontak untuk konsultasi umum dan pemesanan, mis. Admin Vani. Semua tombol pesan paket, menu, dan ongkir menuju nomor ini.'],
+                'whatsapp_role' => ['Kontak Utama: Label Fungsi', 'text', 'Konsultasi & Pemesanan'],
+                'whatsapp_number' => ['Kontak Utama: Nomor WhatsApp', 'whatsapp', null, 'Contoh: 081234567890 atau 6281234567890. Juga dipakai sebagai nomor telepon.'],
+                'whatsapp_description' => ['Kontak Utama: Deskripsi Fungsi', 'textarea', null, 'Singkat, tampil di halaman Kontak dan pilihan kontak di navbar.'],
+                'whatsapp_greeting' => ['Kontak Utama: Pesan Pembuka WhatsApp', 'textarea', 'Halo YummyTummyBelly Healthy, saya ingin bertanya mengenai paket catering sehat.'],
+                // Second contact: nutrition consultation.
+                'nutrition_whatsapp_name' => ['Konsultasi Gizi: Nama', 'text', null, 'Kontak untuk konsultasi gizi. Kosongkan nomornya untuk menyembunyikan kontak ini dari website.'],
+                'nutrition_whatsapp_role' => ['Konsultasi Gizi: Label Fungsi', 'text', 'Konsultasi Gizi'],
+                'nutrition_whatsapp_number' => ['Konsultasi Gizi: Nomor WhatsApp', 'whatsapp', null, 'Contoh: 081234567890 atau 6281234567890.'],
+                'nutrition_whatsapp_description' => ['Konsultasi Gizi: Deskripsi Fungsi', 'textarea', null],
+                'nutrition_whatsapp_greeting' => ['Konsultasi Gizi: Pesan Pembuka WhatsApp', 'textarea', null],
                 'instagram_url' => ['Link Instagram', 'url', null, 'Contoh: https://www.instagram.com/namaakun'],
                 'email' => ['Email', 'email', null],
                 'address' => ['Alamat Bisnis', 'textarea', null],
                 'city' => ['Kota', 'text', 'Medan'],
                 'region' => ['Provinsi', 'text', 'Sumatera Utara'],
                 'postal_code' => ['Kode Pos', 'text', null],
-                'maps_url' => ['Link Google Maps', 'url', null, 'Link lokasi bisnis dari Google Maps (opsional). Peta di halaman kontak dibuat otomatis dari alamat.'],
+                'maps_url' => ['Link Google Maps', 'url', null, 'Link lokasi bisnis dari Google Maps. Dipakai untuk tombol "Lihat Lokasi" dan alamat yang bisa diklik.'],
+                'maps_coordinates' => ['Titik Lokasi Peta (lintang, bujur)', 'coordinates', null, 'Opsional, mis. 3.5645, 98.6203: angka setelah tanda @ pada link Google Maps lengkap. Dipakai untuk peta dan petunjuk arah; jika kosong, peta dibuat dari alamat.'],
                 'operating_hours' => ['Jam Operasional', 'pairs', null, 'Format per baris: Hari | Jam, contoh: Senin - Jumat | 07.00 - 17.00'],
                 'delivery_area' => ['Area Pengiriman', 'textarea', null],
             ],
@@ -113,10 +125,10 @@ Healthy Meal Delivery", 'Satu layanan per baris.'],
 
         'delivery' => [
             'title' => 'Pengiriman & Ongkir',
+            // Each shipping rule is managed in Admin > Kebijakan Ongkir (table delivery_policies).
             'fields' => [
                 'delivery_title' => ['Judul Bagian Pengiriman', 'text', 'Informasi Pengiriman & Gratis Ongkir'],
                 'delivery_intro' => ['Pengantar', 'textarea', 'Ketentuan ongkos kirim untuk pesanan catering di Medan. Cek ketentuan yang sesuai dengan paket dan durasi pesanan Anda.'],
-                'delivery_rules' => ['Ketentuan Ongkir', 'pairs', "Gratis ongkir sekota Medan | Untuk pembelian paket monthly dengan pilihan 1 meal atau 2 meal.\nPaket A & B: gratis ongkir di bawah 7 km | Berlaku untuk pembelian weekly maupun monthly dengan jarak pengiriman di bawah radius 7 km.\nLebih dari 7 km: Rp8.000 per hari | Jarak pengiriman lebih dari 7 km dikenakan biaya Rp8.000 per hari.\nPaket C: ongkir sesuai jarak | Paket C tidak mendapatkan gratis ongkir. Biaya pengiriman disesuaikan dengan jarak.\nPesan lebih dari 3 paket | Gratis ongkir untuk kebutuhan kost dan kantoran. Ketentuannya dapat dikonfirmasi langsung kepada kami.", 'Format per baris: Judul | Penjelasan. Urutan baris = urutan tampil.'],
                 'delivery_note' => ['Catatan Penting', 'textarea', 'Setiap ketentuan berlaku sesuai paket, durasi, dan jarak pengiriman masing-masing. Jika pesanan Anda memenuhi lebih dari satu ketentuan, biaya pengiriman final akan kami konfirmasi melalui WhatsApp.'],
                 'order_duration_options' => ['Pilihan Durasi di Form Pesan', 'lines', "Weekly\nMonthly", 'Satu pilihan per baris. Tampil sebagai pilihan opsional sebelum pelanggan menghubungi WhatsApp. Kosongkan untuk menyembunyikan.'],
                 'order_meal_options' => ['Pilihan Jumlah Meal di Form Pesan', 'lines', "1 meal\n2 meal", 'Satu pilihan per baris. Kosongkan untuk menyembunyikan.'],

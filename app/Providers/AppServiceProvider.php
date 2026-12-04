@@ -33,6 +33,15 @@ class AppServiceProvider extends ServiceProvider
             strtolower((string) $request->input('email')).'|'.$request->ip()
         ));
 
+        // Active shipping rules for the public delivery section and the order form (cached on the current request only).
+        View::composer(['partials.delivery', 'pages.packages.show'], function ($view) {
+            $attributes = request()->attributes;
+            if (! $attributes->has('deliveryPolicies')) {
+                $attributes->set('deliveryPolicies', \App\Models\DeliveryPolicy::active()->ordered()->with('packages:id,name')->get());
+            }
+            $view->with('deliveryPolicies', $attributes->get('deliveryPolicies'));
+        });
+
         View::composer('*', function ($view) {
             $view->with('site', $this->app->make(SettingService::class))
                 ->with('wa', $this->app->make(WhatsApp::class));

@@ -16,7 +16,7 @@ class Menu extends Model
 
     protected $fillable = [
         'category_id', 'name', 'slug', 'short_description', 'description', 'ingredients', 'price', 'image',
-        'calories', 'protein', 'carbs', 'fat', 'nutrition_notes',
+        'calories', 'protein', 'carbs', 'fat', 'nutrition_notes', 'admin_note',
         'is_available', 'is_featured', 'is_published', 'sort_order',
     ];
 

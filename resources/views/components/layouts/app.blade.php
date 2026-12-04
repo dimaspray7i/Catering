@@ -43,6 +43,7 @@
             'addressCountry' => 'ID',
         ]),
         'hasMap' => $site->get('maps_url'),
+        'geo' => $site->mapCoordinates() ? ['@type' => 'GeoCoordinates', 'latitude' => (float) explode(',', $site->mapCoordinates())[0], 'longitude' => (float) explode(',', $site->mapCoordinates())[1]] : null,
         'sameAs' => $instagram ? [$instagram] : null,
     ]);
 @endphp
@@ -71,7 +72,10 @@
     <link rel="apple-touch-icon" href="{{ $faviconUrl }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,700;1,9..144,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
+    {{-- Web fonts load without blocking the first paint (text shows in the fallback font first). --}}
+    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,700;1,9..144,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,700;1,9..144,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" media="print" onload="this.media=&#39;all&#39;">
+    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,700;1,9..144,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"></noscript>
     <script>if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches){document.documentElement.classList.add('js-motion')}</script>
     <link rel="stylesheet" href="{{ asset('css/app.css') }}?v={{ filemtime(public_path('css/app.css')) }}">
     <style>:root{--primary:{{ $site->get('color_primary', '#536B48') }};--accent:{{ $site->get('color_accent', '#3E5235') }};}</style>
@@ -118,9 +122,28 @@
                     <li><a href="{{ route($item['route']) }}" @if (request()->routeIs($item['active'])) aria-current="page" @endif @if ($isHome && $item['spy']) data-spy="{{ $item['spy'] }}" @endif>{{ $item['label'] }}</a></li>
                 @endforeach
             </ul>
-            <a href="{{ $wa->link() }}" class="btn btn--accent btn--sm"{!! $wa->linkAttributes() !!}>
-                <x-icon name="whatsapp" /> Konsultasi & Pesan
-            </a>
+            @if ($wa->isConfigured() && $wa->nutrition()->isConfigured())
+                {{-- Two contacts: a small chooser (native <details>, closed by app.js on outside click / Escape). --}}
+                <details class="nav-contact" data-nav-contact>
+                    <summary class="btn btn--accent btn--sm"><x-icon name="whatsapp" /> Konsultasi & Pesan <x-icon name="chevron-down" class="nav-contact__caret" /></summary>
+                    <div class="nav-contact__panel">
+                        @foreach ([$wa, $wa->nutrition()] as $contact)
+                            <a href="{{ $contact->link() }}" class="nav-contact__item"{!! $contact->linkAttributes() !!} data-wa="{{ $loop->first ? 'main' : 'nutrition' }}">
+                                <span class="icon-circle"><x-icon name="whatsapp" /></span>
+                                <span>
+                                    <strong>{{ $contact->name() ?? $contact->role() }}</strong>
+                                    @if ($contact->name() && $contact->role())<em>{{ $contact->role() }}</em>@endif
+                                    @if ($contact->description())<small>{{ $contact->description() }}</small>@endif
+                                </span>
+                            </a>
+                        @endforeach
+                    </div>
+                </details>
+            @else
+                <a href="{{ $wa->link() }}" class="btn btn--accent btn--sm"{!! $wa->linkAttributes() !!}>
+                    <x-icon name="whatsapp" /> Konsultasi & Pesan
+                </a>
+            @endif
             <p class="nav__cta-note">Tanya paket & menu langsung via WhatsApp</p>
         </nav>
     </div>
@@ -171,15 +194,23 @@
                 <h2>Hubungi Kami</h2>
                 <ul class="footer-contact">
                     @if ($wa->isConfigured())
-                        <li><x-icon name="whatsapp" /><a href="{{ $wa->link() }}"{!! $wa->linkAttributes() !!}>+{{ $wa->number() }}</a></li>
+                        <li><x-icon name="whatsapp" /><a href="{{ $wa->link() }}"{!! $wa->linkAttributes() !!} data-wa="main">{{ $wa->name() ?? 'WhatsApp' }} {{ $wa->displayNumber() }}@if ($wa->role())<small class="footer-contact__role">{{ $wa->role() }}</small>@endif</a></li>
+                        @if ($wa->nutrition()->isConfigured())
+                            <li><x-icon name="whatsapp" /><a href="{{ $wa->nutrition()->link() }}"{!! $wa->nutrition()->linkAttributes() !!} data-wa="nutrition">{{ $wa->nutrition()->name() ?? 'WhatsApp' }} {{ $wa->nutrition()->displayNumber() }}@if ($wa->nutrition()->role())<small class="footer-contact__role">{{ $wa->nutrition()->role() }}</small>@endif</a></li>
+                        @endif
+                        <li><x-icon name="phone" /><a href="{{ $wa->telLink() }}">Telepon {{ $wa->displayNumber() }}</a></li>
                     @endif
                     @if ($instagram)
-                        <li><x-icon name="instagram" /><a href="{{ $instagram }}" target="_blank" rel="noopener">Instagram</a></li>
+                        <li><x-icon name="instagram" /><a href="{{ $instagram }}" target="_blank" rel="noopener">{{ '@'.trim(parse_url($instagram, PHP_URL_PATH) ?? '', '/') }}</a></li>
                     @endif
                     @if ($site->get('email'))
                         <li><x-icon name="mail" /><a href="mailto:{{ $site->get('email') }}">{{ $site->get('email') }}</a></li>
                     @endif
-                    <li><x-icon name="map-pin" /><span>{{ $site->get('address') ?: collect([$site->get('city'), $site->get('region')])->filter()->implode(', ') }}</span></li>
+                    @if ($site->fullAddress())
+                        <li><x-icon name="map-pin" /><span><a href="{{ $site->mapsLink() }}" target="_blank" rel="noopener">{{ $site->fullAddress() }}</a><br><a href="{{ $site->directionsLink() }}" target="_blank" rel="noopener" class="footer-contact__more">Petunjuk arah &rarr;</a></span></li>
+                    @else
+                        <li><x-icon name="map-pin" /><span>{{ collect([$site->get('city'), $site->get('region')])->filter()->implode(', ') }}</span></li>
+                    @endif
                 </ul>
             </div>
         </div>
@@ -191,7 +222,7 @@
 </footer>
 
 @if ($wa->isConfigured())
-    <a href="{{ $wa->link() }}" class="wa-float"{!! $wa->linkAttributes() !!} aria-label="Chat WhatsApp"><x-icon name="whatsapp" /></a>
+    <a href="{{ $wa->link() }}" class="wa-float"{!! $wa->linkAttributes() !!} aria-label="Chat WhatsApp{{ $wa->title() ? ' '.$wa->title() : '' }}"><x-icon name="whatsapp" /></a>
 @endif
 
 <dialog id="lightbox" class="lightbox" aria-label="Pratinjau gambar">

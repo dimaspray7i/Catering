@@ -31,7 +31,7 @@
     <section class="section--tight pt-0">
         <div class="container detail">
             <div class="detail__media">
-                <x-media :src="$package->imageUrl()" :alt="$package->name.' - catering sehat Medan'" ratio="4x3" :eager="true" width="1200" height="900" />
+                <x-media :src="$package->imageUrl()" :alt="$package->name.' - catering sehat Medan'" ratio="4x3" :eager="true" width="1200" height="900" sizes="(min-width: 900px) 560px, 100vw" />
 
                 @if ($package->items->isNotEmpty())
                     <div class="detail__box">
@@ -78,9 +78,9 @@
                     </div>
                 @endif
 
-                @if ($package->vegetable_info || $package->carb_info || $package->fruit_info)
+                @if ($package->vegetableLabel() || $package->carb_info || $package->fruit_info)
                     <dl class="spec-list spec-list--boxed">
-                        @if ($package->vegetable_info)<div><dt><x-icon name="leaf" /> Sayuran</dt><dd>{{ $package->vegetable_info }}</dd></div>@endif
+                        @if ($package->vegetableLabel())<div><dt><x-icon name="leaf" /> Sayuran</dt><dd>{{ $package->vegetableLabel() }}</dd></div>@endif
                         @if ($package->carb_info)<div><dt><x-icon name="bowl" /> Karbohidrat</dt><dd>{{ $package->carb_info }}</dd></div>@endif
                         @if ($package->fruit_info)<div><dt><x-icon name="heart" /> Buah</dt><dd>{{ $package->fruit_info }}</dd></div>@endif
                     </dl>
@@ -114,11 +114,30 @@
                             <input type="text" name="area" maxlength="100" placeholder="Contoh: Medan Johor">
                         </label>
                     </div>
+                    @php $packagePolicies = $deliveryPolicies->filter(fn ($policy) => $policy->appliesTo($package)); @endphp
+                    @if ($packagePolicies->isNotEmpty())
+                        <div class="order-form__policies">
+                            <p><x-icon name="truck" /> Ketentuan ongkir untuk {{ $package->name }}</p>
+                            <ul>
+                                @foreach ($packagePolicies as $policy)
+                                    <li><strong>{{ $policy->feeLabel() }}</strong> &middot; {{ $policy->name }}@if ($conditions = $policy->conditions()) <span>({{ implode(', ', $conditions) }})</span>@endif</li>
+                                @endforeach
+                            </ul>
+                            <small>Biaya ongkir final dikonfirmasi admin melalui WhatsApp sesuai area pengiriman. <a href="#pengiriman">Lihat semua ketentuan</a></small>
+                        </div>
+                    @endif
                     <div class="btn-group">
-                        <button type="submit" class="btn btn--accent"><x-icon name="whatsapp" /> Konsultasi & Pesan</button>
+                        <button type="submit" class="btn btn--accent"><x-icon name="whatsapp" /> {{ $wa->name() ? 'Pesan ke '.$wa->name() : 'Konsultasi & Pesan' }}</button>
                         <a href="{{ route('packages.index') }}#perbandingan" class="btn btn--outline">Bandingkan Paket</a>
                     </div>
                 </form>
+
+                @if ($wa->nutrition()->isConfigured())
+                    <div class="nutrition-ask">
+                        <p><strong>Ingin tahu apakah paket ini sesuai kebutuhan gizi Anda?</strong> {{ $wa->nutrition()->title() }} siap membantu.</p>
+                        <x-wa-buttons only="nutrition" secondary="btn btn--outline btn--sm" :nutrition-link="$wa->nutrition()->linkAbout('Paket yang saya pertimbangkan: '.$package->name)" />
+                    </div>
+                @endif
 
                 @if ($advantages = $package->advantageList())
                     <div class="detail__box">

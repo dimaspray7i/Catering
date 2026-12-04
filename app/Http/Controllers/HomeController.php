@@ -29,7 +29,7 @@ class HomeController extends Controller
 
         return view('pages.home', [
             'packages' => Package::published()->with('items')->ordered()->get(),
-            'categories' => Category::active()->withCount(['menus' => fn ($q) => $q->where('is_published', true)])->ordered()->get(),
+            'categories' => Category::active()->select('categories.*')->withCover()->withCount(['menus' => fn ($q) => $q->where('is_published', true)])->ordered()->get(),
             'featuredMenus' => $featuredMenus,
             'testimonials' => Testimonial::published()->ordered()->take(9)->get(),
             'featuredGalleries' => $galleries,

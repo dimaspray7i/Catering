@@ -30,7 +30,7 @@
                 <div class="gallery-grid">
                     @foreach ($galleries as $gallery)
                         <button type="button" class="gallery-item" data-lightbox="{{ $gallery->imageUrl() }}" data-lightbox-group="gallery" data-caption="{{ $gallery->title }}">
-                            <x-media :src="$gallery->imageUrl()" :alt="$gallery->title" ratio="1" />
+                            <x-media :src="$gallery->imageUrl()" :alt="$gallery->title" ratio="1" sizes="(min-width: 600px) 260px, 50vw" />
                             <span class="gallery-item__caption">{{ $gallery->title }}</span>
                         </button>
                     @endforeach

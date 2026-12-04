@@ -64,8 +64,8 @@ class CategoryController extends Controller
 
     private function save(CategoryRequest $request, Category $category): void
     {
-        $data = $request->safe()->except('image');
-        $data['image'] = $this->images->fromRequest($request, 'image', $category->image, 'categories', 1200);
+        $data = $request->safe()->except(['image', 'library_image']);
+        $data['image'] = $this->images->fromRequestOrLibrary($request, 'image', $category->image, 'categories', 1200, 'library_image');
 
         $category->fill($data)->save();
     }

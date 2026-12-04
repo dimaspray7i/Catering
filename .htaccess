@@ -1,0 +1,7 @@
+# Local XAMPP setup: the project root lives inside htdocs. Only /public may be served;
+# everything else (.env, source code, raw photo material in /bahanimg) is refused.
+# On a server whose document root is /public this file is never read.
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule ^(?!public(?:/|$)) - [F,L]
+</IfModule>

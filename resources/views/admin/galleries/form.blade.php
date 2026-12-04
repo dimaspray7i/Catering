@@ -19,7 +19,17 @@
             </section>
             <div class="form-stack">
                 <section class="card card__body">
-                    <x-admin.image :url="$gallery->imageUrl()" label="Foto" :required="! $editing" :removable="false" />
+                    @if ($editing)
+                        <x-admin.image :url="$gallery->imageUrl()" label="Foto" :removable="false" />
+                    @else
+                        <div @class(['field', 'image-field', 'has-error' => $errors->has('image') || $errors->has('images') || $errors->has('images.*')])>
+                            <span class="label">Foto <span class="req">*</span></span>
+                            <input type="file" name="images[]" accept="image/jpeg,image/png,image/webp" multiple required aria-label="Foto galeri">
+                            <div class="help">Pilih satu foto, atau beberapa sekaligus (maks. 20). JPG, PNG, atau WebP, maks. 5 MB per foto. Otomatis dikompres ke WebP.</div>
+                            <div class="help">Jika memilih beberapa foto, judul diberi nomor otomatis dan dapat diubah satu per satu setelahnya.</div>
+                            @foreach (['image', 'images', 'images.*'] as $key)@error($key)<div class="error">{{ $message }}</div>@enderror @endforeach
+                        </div>
+                    @endif
                 </section>
                 <section class="card card__body fields">
                     <x-admin.toggle name="is_published" label="Tampilkan di website" :checked="$gallery->is_published" />

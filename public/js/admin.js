@@ -90,6 +90,33 @@
         var file = input.files[0];
         if (!file) { info.textContent = ''; return; }
 
+        // Several files (gallery): check each, then show a thumbnail strip.
+        if (input.multiple && input.files.length > 1) {
+            var files = Array.prototype.slice.call(input.files);
+            var bad = files.filter(function (f) { return f.size > MAX_UPLOAD || !/^image\/(jpeg|png|webp)$/.test(f.type); });
+            if (files.length > 20 || bad.length) {
+                info.classList.add('is-error');
+                info.textContent = files.length > 20
+                    ? 'Maksimal 20 foto sekali unggah (dipilih ' + files.length + ').'
+                    : bad.length + ' file tidak sesuai (format JPG/PNG/WebP, maks. 5 MB): ' + bad.map(function (f) { return f.name; }).join(', ');
+                input.value = '';
+                return;
+            }
+            info.classList.remove('is-error');
+            var total = files.reduce(function (sum, f) { return sum + f.size; }, 0);
+            info.textContent = files.length + ' foto dipilih · ' + formatSize(total) + ' — akan dikompres otomatis saat disimpan.';
+            var strip = wrap.querySelector('.upload-strip') || wrap.insertBefore(document.createElement('div'), input);
+            strip.className = 'upload-strip';
+            strip.innerHTML = '';
+            files.forEach(function (f) {
+                var thumb = document.createElement('img');
+                thumb.alt = f.name;
+                thumb.src = URL.createObjectURL(f);
+                strip.appendChild(thumb);
+            });
+            return;
+        }
+
         if (file.size > MAX_UPLOAD || !/^image\/(jpeg|png|webp)$/.test(file.type)) {
             info.classList.add('is-error');
             info.textContent = file.size > MAX_UPLOAD
@@ -110,5 +137,52 @@
         var img = preview.querySelector('img') || preview.appendChild(document.createElement('img'));
         img.alt = 'Pratinjau';
         img.src = URL.createObjectURL(file);
+    });
+
+    // Repeater rows (e.g. package proteins): add a blank row, remove a row; the last row is cleared instead of removed.
+    var repeaterIndex = 1000;
+    document.addEventListener("click", function (e) {
+        var add = e.target.closest("[data-repeater-add]");
+        var remove = e.target.closest("[data-repeater-remove]");
+        if (add) {
+            var list = add.closest("[data-repeater]").querySelector("[data-repeater-list]");
+            var rows = list.querySelectorAll("[data-repeater-row]");
+            var row = rows[rows.length - 1].cloneNode(true);
+            repeaterIndex++;
+            row.querySelectorAll("input").forEach(function (input) {
+                input.value = "";
+                input.name = input.name.replace(/\[\d+\]/, "[" + repeaterIndex + "]");
+            });
+            list.appendChild(row);
+            row.querySelector("input").focus();
+        } else if (remove) {
+            var current = remove.closest("[data-repeater-row]");
+            var all = current.parentNode.querySelectorAll("[data-repeater-row]");
+            if (all.length > 1) { current.remove(); } else { current.querySelectorAll("input").forEach(function (input) { input.value = ""; }); }
+        }
+    });
+    // Photo picker (menu form): choosing a gallery photo previews it and clears a pending upload, and the other way round.
+    document.addEventListener("change", function (e) {
+        var input = e.target;
+        var card = input.closest(".card");
+        if (!card || !card.querySelector(".media-picker")) { return; }
+        var file = card.querySelector(".image-field input[type=file]");
+        if (input.name === "library_image" && input.value) {
+            if (file) { file.value = ""; }
+            var info = card.querySelector(".upload-info");
+            if (info) { info.textContent = ""; info.classList.remove("is-error"); }
+            var remove = card.querySelector("input[name=remove_image]");
+            if (remove) { remove.checked = false; }
+            var wrap = card.querySelector(".image-field");
+            var preview = wrap.querySelector(".image-field__preview");
+            if (!preview) { preview = document.createElement("div"); preview.className = "image-field__preview"; wrap.insertBefore(preview, file); }
+            var img = preview.querySelector("img") || preview.appendChild(document.createElement("img"));
+            var thumb = input.parentNode.querySelector("img");
+            img.alt = "Pratinjau";
+            img.src = thumb.currentSrc || thumb.src;
+        } else if (input === file && file.files.length) {
+            var none = card.querySelector("input[name=library_image][value=\"\"]");
+            if (none) { none.checked = true; }
+        }
     });
 })();

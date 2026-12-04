@@ -19,7 +19,7 @@
                 @endif
             </ol>
             <h1>@if ($activeCategory)Menu <em>{{ $activeCategory->name }}</em>@else Menu Makanan <em>Sehat</em>@endif</h1>
-            <p class="lead">{{ $activeCategory?->description ?: 'Jelajahi menu sehat untuk gain muscle, fat loss, chronic disease meal, dan menu harian bergizi. Klik menu untuk melihat detail dan informasi nutrisinya.' }}</p>
+            <p class="lead">{{ $activeCategory?->description ?: $site->get('menus_intro') }}</p>
         </div>
     </section>
 

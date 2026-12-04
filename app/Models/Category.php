@@ -33,4 +33,25 @@ class Category extends Model
     {
         return $query->orderBy('sort_order')->orderBy('name');
     }
+
+    /**
+     * Adds cover_image: the photo of the first published menu of the category (shared file, no copy),
+     * used when the category has no photo of its own.
+     */
+    public function scopeWithCover(Builder $query): Builder
+    {
+        return $query->addSelect(['cover_image' => Menu::query()->select('image')
+            ->whereColumn('category_id', 'categories.id')
+            ->where('is_published', true)
+            ->whereNotNull('image')
+            // a menu not already shown in Menu Pilihan first, so the homepage does not repeat the photo
+            ->orderBy('is_featured')->orderBy('sort_order')->orderBy('id')
+            ->limit(1)]);
+    }
+
+    /** The category photo, or its first menu photo (needs withCover()). */
+    public function coverUrl(): ?string
+    {
+        return $this->imageUrl() ?? $this->imageUrl('cover_image');
+    }
 }

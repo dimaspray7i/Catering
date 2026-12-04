@@ -27,7 +27,8 @@
                     <x-admin.field name="sort_order" label="Urutan Tampil" type="number" min="0" :value="$category->sort_order ?? 0" />
                 </section>
                 <section class="card card__body">
-                    <x-admin.image :url="$category->imageUrl()" label="Foto Kategori" />
+                    <x-admin.image :url="$category->imageUrl()" label="Foto Kategori" help="Unggah foto baru, atau pilih foto yang sudah ada di galeri di bawah. Jika kosong, kartu program memakai foto menu pertama di kategori ini." />
+                    <x-admin.media-picker name="library_image" :current="$category->image" />
                 </section>
             </div>
         </div>

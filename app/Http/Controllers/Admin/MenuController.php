@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\MenuRequest;
 use App\Models\Category;
+use App\Models\Gallery;
 use App\Models\Menu;
 use App\Services\ImageService;
 use Illuminate\Http\RedirectResponse;
@@ -28,6 +29,7 @@ class MenuController extends Controller
                 ->withQueryString(),
             'categories' => Category::ordered()->get(),
             'search' => $search,
+            'incomplete' => Menu::whereNotNull('admin_note')->where('admin_note', '!=', '')->count(),
         ]);
     }
 
@@ -64,13 +66,17 @@ class MenuController extends Controller
 
     private function form(Menu $menu): View
     {
-        return view('admin.menus.form', ['menu' => $menu, 'categories' => Category::ordered()->get()]);
+        return view('admin.menus.form', [
+            'menu' => $menu,
+            'categories' => Category::ordered()->get(),
+        ]);
     }
 
     private function save(MenuRequest $request, Menu $menu): void
     {
-        $data = $request->safe()->except('image');
-        $data['image'] = $this->images->fromRequest($request, 'image', $menu->image, 'menus', 1400);
+        $data = $request->safe()->except(['image', 'library_image']);
+        // A photo picked from the gallery is shared with it, not copied.
+        $data['image'] = $this->images->fromRequestOrLibrary($request, 'image', $menu->image, 'menus', 1400, 'library_image');
 
         $menu->fill($data)->save();
     }

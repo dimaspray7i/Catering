@@ -59,7 +59,7 @@
             <div class="hero__media">
                 <span class="hero__dots" aria-hidden="true"></span>
                 <x-media :src="$site->get('hero_image') ? asset('uploads/'.$site->get('hero_image')) : null"
-                         :alt="'Menu catering sehat '.$site->get('site_name')" ratio="4x5" :eager="true" width="640" height="800" />
+                         :alt="'Menu catering sehat '.$site->get('site_name')" ratio="4x5" :eager="true" width="640" height="800" sizes="(min-width: 900px) 520px, 90vw" />
                 <div class="hero__seal" aria-hidden="true">
                     <svg class="hero__seal-text" viewBox="0 0 100 100"><defs><path id="seal-path" d="M50 50m-38 0a38 38 0 1 1 76 0a38 38 0 1 1-76 0"/></defs><text><textPath href="#seal-path">Healthy · Fresh · {{ $city }} · Healthy · Fresh ·</textPath></text></svg>
                     <x-icon name="leaf" />
@@ -119,7 +119,7 @@
                 <div class="program-grid" data-stagger>
                     @foreach ($categories as $category)
                         <a href="{{ route('menus.category', $category) }}" class="program-card">
-                            <x-media :src="$category->imageUrl()" :alt="'Program '.$category->name" ratio="4x5" />
+                            <x-media :src="$category->coverUrl()" :alt="'Program '.$category->name" ratio="4x5" sizes="(min-width: 1024px) 25vw, 50vw" />
                             <div class="program-card__body">
                                 <span class="program-card__count">{{ $category->menus_count }} menu</span>
                                 <h3>{{ $category->name }}</h3>
@@ -211,7 +211,7 @@
     <section class="section" id="tentang">
         <div class="container split split--reverse-mobile">
             <div class="split__media collage" data-reveal="left">
-                <x-media :src="$introImage" :alt="'Tentang '.$site->get('site_name')" ratio="4x5" />
+                <x-media :src="$introImage" :alt="'Tentang '.$site->get('site_name')" ratio="4x5" sizes="(min-width: 900px) 45vw, 100vw" />
                 @if ($aboutImage && $aboutImage !== $introImage)
                     <x-media :src="$aboutImage" :alt="'Aktivitas '.$site->get('site_name')" ratio="1" class="collage__small" />
                 @endif
@@ -246,7 +246,7 @@
                 <div class="gallery-bento" data-stagger="zoom">
                     @foreach ($featuredGalleries as $gallery)
                         <button type="button" class="gallery-item" data-lightbox="{{ $gallery->imageUrl() }}" data-lightbox-group="home" data-caption="{{ $gallery->title }}">
-                            <x-media :src="$gallery->imageUrl()" :alt="$gallery->title" ratio="1" />
+                            <x-media :src="$gallery->imageUrl()" :alt="$gallery->title" ratio="1" :sizes="$loop->first ? '(min-width: 900px) 50vw, 100vw' : '(min-width: 900px) 25vw, 50vw'" />
                             <span class="gallery-item__caption">{{ $gallery->title }}</span>
                         </button>
                     @endforeach
@@ -303,6 +303,9 @@
             </div>
         </section>
     @endif
+
+    {{-- Contact & location (from Admin > Konten Website > Kontak) --}}
+    @include('partials.location')
 
     {{-- N. Final CTA --}}
     <section class="section--tight">

@@ -20,8 +20,11 @@ class PackageRequest extends AdminRequest
             'image' => $this->imageRules(),
             'duration' => ['nullable', 'string', 'max:100'],
             'portion' => ['nullable', 'string', 'max:100'],
-            'protein_options' => ['nullable', 'string', 'max:2000'],
+            'proteins' => ['nullable', 'array', 'max:30'],
+            'proteins.*.name' => ['nullable', 'string', 'max:80', 'not_regex:/[|\r\n]/'],
+            'proteins.*.note' => ['nullable', 'string', 'max:80', 'not_regex:/[|\r\n]/'],
             'vegetable_info' => ['nullable', 'string', 'max:200'],
+            'vegetable_note' => ['nullable', 'string', 'max:200'],
             'carb_info' => ['nullable', 'string', 'max:200'],
             'fruit_info' => ['nullable', 'string', 'max:200'],
             'delivery_info' => ['nullable', 'string', 'max:2000'],
@@ -29,11 +32,17 @@ class PackageRequest extends AdminRequest
             'items_text' => ['nullable', 'string', 'max:5000'],
             'advantages' => ['nullable', 'string', 'max:5000'],
             'additional_info' => ['nullable', 'string', 'max:5000'],
+            'admin_note' => ['nullable', 'string', 'max:2000'],
             'menu_ids' => ['nullable', 'array'],
             'menu_ids.*' => ['integer', 'exists:menus,id'],
             'is_highlighted' => ['boolean'],
             'is_published' => ['boolean'],
             'sort_order' => ['integer', 'min:0', 'max:9999'],
         ];
+    }
+
+    public function attributes(): array
+    {
+        return parent::attributes() + ['proteins.*.name' => 'nama protein', 'proteins.*.note' => 'frekuensi protein', 'vegetable_note' => 'keterangan sayuran'];
     }
 }

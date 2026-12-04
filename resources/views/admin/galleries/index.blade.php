@@ -15,6 +15,9 @@
                     <div class="card__body">
                         <div class="cell-title">{{ $gallery->title }}</div>
                         <div class="cell-sub">{{ $gallery->category ?: 'Tanpa kategori' }} · Urutan {{ $gallery->sort_order }}</div>
+                        @if ($menus = $usedBy->get($gallery->image))
+                            <div class="cell-note cell-note--info"><x-icon name="bowl" /> Dipakai di menu: {{ $menus->pluck('name')->implode(', ') }}</div>
+                        @endif
                         <div class="gallery-admin__foot">
                             <span>
                                 <span @class(['badge', 'badge--on' => $gallery->is_published, 'badge--off' => ! $gallery->is_published])>{{ $gallery->is_published ? 'Tampil' : 'Disembunyikan' }}</span>

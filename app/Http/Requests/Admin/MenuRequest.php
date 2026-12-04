@@ -19,15 +19,23 @@ class MenuRequest extends AdminRequest
             'ingredients' => ['nullable', 'string', 'max:3000'],
             'price' => ['nullable', 'integer', 'min:0', 'max:1000000000'],
             'image' => $this->imageRules(),
+            // A photo already in the gallery, reused without uploading it again.
+            'library_image' => ['nullable', 'string', 'max:255', Rule::exists('galleries', 'image')],
             'calories' => ['nullable', 'integer', 'min:0', 'max:9999'],
             'protein' => ['nullable', 'numeric', 'min:0', 'max:9999'],
             'carbs' => ['nullable', 'numeric', 'min:0', 'max:9999'],
             'fat' => ['nullable', 'numeric', 'min:0', 'max:9999'],
             'nutrition_notes' => ['nullable', 'string', 'max:2000'],
+            'admin_note' => ['nullable', 'string', 'max:2000'],
             'is_available' => ['boolean'],
             'is_featured' => ['boolean'],
             'is_published' => ['boolean'],
             'sort_order' => ['integer', 'min:0', 'max:9999'],
         ];
+    }
+
+    public function attributes(): array
+    {
+        return parent::attributes() + ['library_image' => 'foto dari galeri'];
     }
 }

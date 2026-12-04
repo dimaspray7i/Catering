@@ -20,6 +20,7 @@
                                 <td class="col-thumb" data-label="Foto"><x-admin.thumb :url="$package->imageUrl()" /></td>
                                 <td class="col-name" data-label="Paket">
                                     <div class="cell-title">{{ $package->name }} @if ($package->is_highlighted)<span class="badge badge--accent">Unggulan</span>@endif</div>
+                                    @if ($package->admin_note)<div class="cell-note" title="{{ $package->admin_note }}"><x-icon name="message" /> Ada catatan internal</div>@endif
                                     <div class="cell-sub">
                                         Urutan {{ $package->sort_order }}
                                         @if ($package->items_count) · {{ $package->items_count }} isi @endif
@@ -46,7 +47,7 @@
                                 </td>
                                 <td data-label="Komposisi">
                                     <dl class="mini-spec">
-                                        @foreach (['Sayur' => $package->vegetable_info, 'Karbo' => $package->carb_info, 'Buah' => $package->fruit_info] as $label => $value)
+                                        @foreach (['Sayur' => $package->vegetableLabel(), 'Karbo' => $package->carb_info, 'Buah' => $package->fruit_info] as $label => $value)
                                             <div><dt>{{ $label }}</dt><dd>@if (filled($value)){{ \Illuminate\Support\Str::limit($value, 60) }}@else<span class="cell-empty">Belum diisi</span>@endif</dd></div>
                                         @endforeach
                                     </dl>

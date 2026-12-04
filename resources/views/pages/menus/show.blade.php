@@ -34,7 +34,7 @@
     <section class="section--tight pt-0">
         <div class="container detail">
             <div class="detail__media">
-                <x-media :src="$menu->imageUrl()" :alt="$menu->name.' - '.$menu->category->name" ratio="1" :eager="true" width="1000" height="1000" />
+                <x-media :src="$menu->imageUrl()" :alt="$menu->name.' - '.$menu->category->name" ratio="1" :eager="true" width="1000" height="1000" sizes="(min-width: 900px) 560px, 100vw" />
             </div>
             <div class="detail__info sticky-cta">
                 <a href="{{ route('menus.category', $menu->category) }}" class="badge">{{ $menu->category->name }}</a>
@@ -79,6 +79,12 @@
                     @endif
                     <a href="{{ route('packages.index') }}" class="btn btn--outline">Lihat Paket Catering</a>
                 </div>
+                @if ($wa->nutrition()->isConfigured())
+                    <div class="nutrition-ask">
+                        <p><strong>Punya pertanyaan gizi tentang menu ini?</strong> {{ $wa->nutrition()->title() }} siap membantu.</p>
+                        <x-wa-buttons only="nutrition" secondary="btn btn--outline btn--sm" :nutrition-link="$wa->nutrition()->linkAbout('Menu yang ingin saya tanyakan: '.$menu->name)" />
+                    </div>
+                @endif
             </div>
         </div>
     </section>

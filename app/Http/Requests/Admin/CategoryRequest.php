@@ -15,6 +15,7 @@ class CategoryRequest extends AdminRequest
             'slug' => ['nullable', 'alpha_dash', 'max:120', Rule::unique('categories', 'slug')->ignore($this->route('category'))],
             'description' => ['nullable', 'string', 'max:2000'],
             'image' => $this->imageRules(),
+            'library_image' => ['nullable', 'string', 'max:255', Rule::exists('galleries', 'image')],
             'is_active' => ['boolean'],
             'sort_order' => ['integer', 'min:0', 'max:9999'],
         ];

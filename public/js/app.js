@@ -25,6 +25,15 @@
         window.matchMedia('(min-width: 1061px)').addEventListener('change', function (m) { if (m.matches) { setNav(false); } });
     }
 
+    // ---- Navbar contact chooser (<details>): close on outside click or Escape ----
+    var contact = document.querySelector('[data-nav-contact]');
+    if (contact) {
+        document.addEventListener('click', function (e) { if (contact.open && !contact.contains(e.target)) { contact.open = false; } });
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape' && contact.open) { contact.open = false; contact.querySelector('summary').focus(); }
+        });
+    }
+
     // ---- Header state + scroll progress (one rAF-throttled listener) -------
     var header = document.querySelector('.site-header');
     var ticking = false;

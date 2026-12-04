@@ -59,6 +59,53 @@ class SettingService
         $this->flush();
     }
 
+    /** Address as shown to visitors, e.g. "Komplek Tasbih 2, Medan, Indonesia 20133". Null when no street address is set. */
+    public function fullAddress(): ?string
+    {
+        $street = trim((string) $this->get('address'));
+        if ($street === '') {
+            return null;
+        }
+
+        return collect([$street, $this->get('city'), trim('Indonesia '.$this->get('postal_code'))])
+            ->map(fn ($part) => trim((string) $part))->filter()->unique()->implode(', ');
+    }
+
+    /** "lat,lng" from the admin's map pin, or null when not set / not valid. */
+    public function mapCoordinates(): ?string
+    {
+        $value = preg_replace('/\s+/', '', (string) $this->get('maps_coordinates'));
+
+        return preg_match('/^-?\d{1,2}(\.\d+)?,-?\d{1,3}(\.\d+)?$/', $value) ? $value : null;
+    }
+
+    /** Embeddable map (no API key): the admin's pin when set, otherwise a search for the address. */
+    public function mapEmbedUrl(): ?string
+    {
+        $query = $this->mapCoordinates() ?? $this->fullAddress();
+
+        return $query ? 'https://maps.google.com/maps?q='.rawurlencode($query).'&z=16&output=embed' : null;
+    }
+
+    /** Link for "Lihat Lokasi": the admin's Google Maps link, otherwise a search for the address. */
+    public function mapsLink(): ?string
+    {
+        if (filled($this->get('maps_url'))) {
+            return (string) $this->get('maps_url');
+        }
+        $query = $this->mapCoordinates() ?? $this->fullAddress();
+
+        return $query ? 'https://www.google.com/maps/search/?api=1&query='.rawurlencode($query) : null;
+    }
+
+    /** Google Maps directions to the business (opens the route planner from the visitor's location). */
+    public function directionsLink(): ?string
+    {
+        $destination = $this->mapCoordinates() ?? $this->fullAddress();
+
+        return $destination ? 'https://www.google.com/maps/dir/?api=1&destination='.rawurlencode($destination) : null;
+    }
+
     public function flush(): void
     {
         Cache::forget(self::CACHE_KEY);

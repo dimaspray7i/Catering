@@ -60,8 +60,14 @@
                     <x-admin.toggle name="is_featured" label="Menu unggulan" help="Tampil di bagian Menu Pilihan beranda." :checked="$menu->is_featured" />
                     <x-admin.field name="sort_order" label="Urutan Tampil" type="number" min="0" :value="$menu->sort_order ?? 0" help="Angka kecil tampil lebih dulu." />
                 </section>
+                <section class="card card__body fields">
+                    <h2>Catatan Internal</h2>
+                    <x-admin.field name="admin_note" label="Catatan untuk admin" type="textarea" rows="4" :value="$menu->admin_note" help="Tidak tampil di website. Mis. data yang masih perlu dilengkapi atau dikonfirmasi pemilik. Kosongkan jika data sudah lengkap." />
+                </section>
                 <section class="card card__body">
-                    <x-admin.image :url="$menu->imageUrl()" label="Foto Makanan" />
+                    <x-admin.image :url="$menu->imageUrl()" label="Foto Makanan" help="Unggah foto baru, atau pilih foto yang sudah ada di galeri di bawah. JPG, PNG, atau WebP. Maks. 5 MB." />
+
+                    <x-admin.media-picker name="library_image" :current="$menu->image" />
                 </section>
             </div>
         </div>

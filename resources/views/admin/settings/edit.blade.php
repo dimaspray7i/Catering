@@ -24,7 +24,12 @@
                 @endphp
                 @switch($field['type'])
                     @case('image')
-                        <x-admin.image :name="$key" :label="$field['label']" :url="filled($values[$key] ?? null) ? asset('uploads/'.$values[$key]) : null" :help="$help ?: 'JPG, PNG, atau WebP. Maks. 5 MB.'" />
+                        <div class="field">
+                            <x-admin.image :name="$key" :label="$field['label']" :url="filled($values[$key] ?? null) ? asset('uploads/'.$values[$key]) : null" :help="$help ?: 'JPG, PNG, atau WebP. Maks. 5 MB.'" />
+                            @if (\App\Http\Requests\Admin\SettingRequest::allowsLibrary($key))
+                                <x-admin.media-picker :name="$key.'_library'" :current="$values[$key] ?? null" />
+                            @endif
+                        </div>
                         @break
                     @case('textarea')
                     @case('lines')
@@ -38,7 +43,7 @@
                         <x-admin.field :name="$key" :label="$field['label']" type="color" :value="$values[$key] ?? $field['default']" :help="$help" />
                         @break
                     @default
-                        <x-admin.field :name="$key" :label="$field['label']" :type="$field['type']" :value="$values[$key] ?? null" :help="$help" maxlength="{{ $field['type'] === 'text' ? 255 : 500 }}" />
+                        <x-admin.field :name="$key" :label="$field['label']" :type="match ($field['type']) { 'coordinates' => 'text', 'whatsapp' => 'tel', default => $field['type'] }" :value="$values[$key] ?? null" :help="$help" maxlength="{{ $field['type'] === 'text' ? 255 : 500 }}" />
                 @endswitch
             @endforeach
         </section>

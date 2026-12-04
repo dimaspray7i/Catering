@@ -17,7 +17,7 @@ class Package extends Model
 
     protected $fillable = [
         'name', 'slug', 'tagline', 'description', 'price', 'price_unit', 'image',
-        'duration', 'portion', 'protein_options', 'vegetable_info', 'carb_info', 'fruit_info', 'delivery_info', 'nutrition_info', 'advantages', 'additional_info',
+        'duration', 'portion', 'protein_options', 'vegetable_info', 'vegetable_note', 'carb_info', 'fruit_info', 'delivery_info', 'nutrition_info', 'advantages', 'additional_info', 'admin_note',
         'is_highlighted', 'is_published', 'sort_order',
     ];
 
@@ -51,10 +51,31 @@ class Package extends Model
         return $query->orderBy('sort_order')->orderBy('name');
     }
 
-    /** @return list<string> */
+    public function deliveryPolicies(): BelongsToMany
+    {
+        return $this->belongsToMany(DeliveryPolicy::class);
+    }
+
+    /**
+     * Protein options stored one per line as "Nama | frekuensi khusus" (frequency optional).
+     *
+     * @return list<array{name: string, note: string}>
+     */
+    public function proteinItems(): array
+    {
+        return array_map(fn ($pair) => ['name' => $pair['title'], 'note' => $pair['text']], Text::pairs($this->protein_options));
+    }
+
+    /** @return list<string> Display labels, e.g. "Sapi (1 kali per minggu)". */
     public function proteinList(): array
     {
-        return Text::lines($this->protein_options);
+        return array_map(fn ($item) => $item['note'] !== '' ? "{$item['name']} ({$item['note']})" : $item['name'], $this->proteinItems());
+    }
+
+    /** Vegetable type with its quality note, e.g. "Sayuran non-organik — kualitas tetap dijaga". */
+    public function vegetableLabel(): ?string
+    {
+        return collect([$this->vegetable_info, $this->vegetable_note])->filter()->implode(' — ') ?: null;
     }
 
     /** @return list<string> */

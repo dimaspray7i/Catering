@@ -65,7 +65,14 @@ class PackageController extends Controller
 
     private function save(PackageRequest $request, Package $package): void
     {
-        $data = $request->safe()->except(['image', 'items_text', 'menu_ids']);
+        $data = $request->safe()->except(['image', 'items_text', 'menu_ids', 'proteins']);
+        // Dynamic protein rows are stored one per line as "Nama | frekuensi"; empty rows are dropped.
+        $data['protein_options'] = collect($request->validated('proteins') ?? [])
+            ->map(fn ($row) => [trim((string) ($row['name'] ?? '')), trim((string) ($row['note'] ?? ''))])
+            ->filter(fn ($row) => $row[0] !== '')
+            ->map(fn ($row) => $row[1] !== '' ? "{$row[0]} | {$row[1]}" : $row[0])
+            ->implode("
+") ?: null;
         $data['image'] = $this->images->fromRequest($request, 'image', $package->image, 'packages');
 
         DB::transaction(function () use ($package, $data, $request) {

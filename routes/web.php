@@ -45,6 +45,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::resource('testimonials', Admin\TestimonialController::class)->except('show');
         Route::resource('promotions', Admin\PromotionController::class)->except('show');
         Route::resource('faqs', Admin\FaqController::class)->except('show');
+        Route::resource('ongkir', Admin\DeliveryPolicyController::class)->except('show')->names('delivery-policies')->parameters(['ongkir' => 'deliveryPolicy']);
 
         Route::get('konten/{group?}', [Admin\SettingController::class, 'edit'])->name('settings.edit');
         Route::put('konten/{group}', [Admin\SettingController::class, 'update'])->name('settings.update');
